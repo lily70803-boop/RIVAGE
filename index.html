@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIVAGE — 度假配饰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sable: #EDE4D5;
+    --ecume: #FAF7F1;
+    --ambre: #B87A3D;
+    --ambre-deep: #8F5B29;
+    --corail: #C98F7C;
+    --encre: #2E3A3A;
+    --nacre: #D8D0BE;
+    --nacre-line: #C9C0AC;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--sable);
+    color:var(--encre);
+    font-family:'Jost', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+  }
+  h1,h2,h3, .display{
+    font-family:'Fraunces', serif;
+    font-weight:400;
+    letter-spacing:0.01em;
+  }
+  .eyebrow{
+    font-family:'Jost', sans-serif;
+    font-size:12px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--ambre-deep);
+    font-weight:500;
+  }
+  a{color:inherit; text-decoration:none;}
+  .container{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 40px;
+  }
+  section{position:relative;}
+
+  /* reveal animation */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity 0.9s ease, transform 0.9s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ===== NAV ===== */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:26px 48px;
+    background:linear-gradient(180deg, rgba(237,228,213,0.92), rgba(237,228,213,0));
+    transition:padding 0.4s ease, background 0.4s ease;
+  }
+  nav.scrolled{
+    padding:16px 48px;
+    background:rgba(250,247,241,0.92);
+    backdrop-filter:blur(8px);
+    box-shadow:0 1px 0 var(--nacre-line);
+  }
+  .logo{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    letter-spacing:0.18em;
+    font-weight:500;
+  }
+  .logo span{color:var(--ambre);}
+  .nav-links{display:flex; gap:40px; font-size:13px; letter-spacing:0.1em; text-transform:uppercase;}
+  .nav-links a{position:relative; padding-bottom:4px;}
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--ambre);
+    transition:width 0.35s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+    border:1px solid var(--encre); padding:9px 20px; border-radius:2px;
+    transition:all 0.3s ease;
+  }
+  .nav-cta:hover{background:var(--encre); color:var(--ecume);}
+  .nav-toggle{display:none;}
+
+  /* ===== HERO ===== */
+  .hero{
+    min-height:100vh;
+    display:flex; align-items:center;
+    padding:120px 0 60px;
+  }
+  .hero .container{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:40px;
+    align-items:center;
+  }
+  .hero-fr{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:400;
+    color:var(--ambre-deep);
+    font-size:16px;
+    margin-bottom:22px;
+    letter-spacing:0.01em;
+  }
+  .hero h1{
+    font-size:56px;
+    line-height:1.28;
+    font-weight:400;
+    margin-bottom:28px;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--ambre);
+  }
+  .hero p.lede{
+    font-size:16px;
+    line-height:1.9;
+    color:#4B5555;
+    max-width:420px;
+    margin-bottom:36px;
+  }
+  .hero-actions{display:flex; gap:20px; align-items:center;}
+  .btn-primary{
+    background:var(--encre); color:var(--ecume);
+    padding:15px 32px; font-size:13px; letter-spacing:0.12em; text-transform:uppercase;
+    border-radius:2px; transition:background 0.3s ease, transform 0.3s ease;
+    display:inline-block;
+  }
+  .btn-primary:hover{background:var(--ambre-deep); transform:translateY(-2px);}
+  .btn-text{font-size:13px; letter-spacing:0.08em; border-bottom:1px solid var(--encre); padding-bottom:2px;}
+
+  .hero-art{position:relative; height:520px;}
+  .hero-art svg{position:absolute;}
+  .float-slow{animation:floaty 7s ease-in-out infinite;}
+  .float-slower{animation:floaty 9s ease-in-out infinite; animation-delay:-3s;}
+  @keyframes floaty{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-14px) rotate(2deg);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .float-slow, .float-slower{animation:none;}
+  }
+
+  .scroll-cue{
+    position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+    font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8384;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .scroll-cue .line{width:1px; height:30px; background:var(--nacre-line); position:relative; overflow:hidden;}
+  .scroll-cue .line::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--ambre);
+    animation:scrolldown 2.2s ease-in-out infinite;
+  }
+  @keyframes scrolldown{
+    0%{top:-100%;} 60%{top:100%;} 100%{top:100%;}
+  }
+
+  /* ===== PHILOSOPHY ===== */
+  .philosophy{padding:140px 0; background:var(--ecume);}
+  .philosophy .container{
+    display:grid; grid-template-columns:0.85fr 1.15fr; gap:80px; align-items:center;
+  }
+  .philosophy .quote{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:400;
+    font-size:30px; line-height:1.6; color:var(--encre);
+  }
+  .philosophy .quote .accent{color:var(--ambre);}
+  .philosophy-copy p{font-size:15px; line-height:2; color:#4B5555; margin-bottom:20px; max-width:480px;}
+  .divider-line{width:56px; height:1px; background:var(--ambre); margin-bottom:24px;}
+
+  /* ===== COLLECTIONS ===== */
+  .collections{padding:140px 0;}
+  .section-head{text-align:center; margin-bottom:70px;}
+  .section-head h2{font-size:38px; margin-top:14px;}
+  .section-head p{font-size:14px; color:#6B7474; margin-top:16px; font-family:'Fraunces',serif; font-style:italic;}
+
+  .grid-collections{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--nacre-line); border:1px solid var(--nacre-line);
+  }
+  .coll-card{
+    background:var(--sable);
+    padding:48px 30px;
+    display:flex; flex-direction:column; align-items:flex-start;
+    transition:background 0.4s ease;
+    min-height:340px;
+  }
+  .coll-card:hover{background:var(--ecume);}
+  .coll-card svg{width:52px; height:52px; margin-bottom:28px; transition:transform 0.4s ease;}
+  .coll-card:hover svg{transform:translateY(-4px);}
+  .coll-card h3{font-size:20px; margin-bottom:6px; font-weight:400;}
+  .coll-card .fr{font-family:'Fraunces',serif; font-style:italic; font-size:12px; color:var(--ambre-deep); margin-bottom:16px;}
+  .coll-card p{font-size:13px; line-height:1.85; color:#5B6464; flex-grow:1;}
+  .coll-card .go{font-size:11px; letter-spacing:0.14em; text-transform:uppercase; margin-top:22px; padding-bottom:3px; border-bottom:1px solid var(--encre); align-self:flex-start;}
+
+  /* ===== SPOTLIGHT ===== */
+  .spotlight{padding:140px 0; background:var(--encre); color:var(--ecume);}
+  .spotlight .container{display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;}
+  .spotlight-eyebrow{color:var(--corail);}
+  .spotlight h2{font-size:42px; color:var(--ecume); margin:18px 0 24px; line-height:1.3;}
+  .spotlight p{font-size:15px; line-height:2; color:#C7CECC; max-width:440px; margin-bottom:32px;}
+  .spot-visual{
+    position:relative; display:flex; align-items:center; justify-content:center; height:420px;
+  }
+  .spot-ring{
+    position:absolute; width:320px; height:320px; border-radius:50%;
+    border:1px solid rgba(184,122,61,0.4);
+  }
+  .spot-ring.r2{width:380px; height:380px; border-color:rgba(184,122,61,0.2);}
+  .btn-outline{
+    border:1px solid var(--corail); color:var(--ecume);
+    padding:14px 30px; font-size:13px; letter-spacing:0.12em; text-transform:uppercase;
+    border-radius:2px; display:inline-block; transition:all 0.3s ease;
+  }
+  .btn-outline:hover{background:var(--corail); color:var(--encre);}
+
+  /* ===== SIGNUP ===== */
+  .signup{padding:150px 0; text-align:center;}
+  .signup .divider-line{margin:0 auto 30px;}
+  .signup h2{font-size:36px; max-width:640px; margin:0 auto 20px; line-height:1.4;}
+  .signup p{font-size:14px; color:#5B6464; margin-bottom:44px;}
+  .signup-form{display:flex; justify-content:center; gap:12px; max-width:440px; margin:0 auto;}
+  .signup-form input{
+    flex-grow:1; background:transparent; border:none; border-bottom:1px solid var(--encre);
+    padding:12px 4px; font-family:'Jost',sans-serif; font-size:14px; color:var(--encre);
+  }
+  .signup-form input::placeholder{color:#8A9291;}
+  .signup-form input:focus{outline:none; border-bottom:1px solid var(--ambre);}
+  .signup-form button{
+    background:var(--encre); color:var(--ecume); border:none; padding:12px 26px;
+    font-size:12px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; border-radius:2px;
+    transition:background 0.3s ease;
+  }
+  .signup-form button:hover{background:var(--ambre-deep);}
+  .form-note{font-size:12px; color:#8A9291; margin-top:18px;}
+
+  /* ===== FOOTER ===== */
+  footer{background:var(--ecume); padding:64px 0 32px; border-top:1px solid var(--nacre-line);}
+  .footer-top{display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:40px; padding-bottom:48px;}
+  .footer-brand .logo{margin-bottom:16px;}
+  .footer-brand p{font-size:13px; color:#6B7474; max-width:280px; line-height:1.8;}
+  .footer-col h4{font-size:12px; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:18px; color:var(--ambre-deep); font-weight:500;}
+  .footer-col a{display:block; font-size:13px; color:#4B5555; margin-bottom:12px;}
+  .footer-bottom{
+    border-top:1px solid var(--nacre-line); padding-top:24px;
+    display:flex; justify-content:space-between; font-size:11px; color:#8A9291; letter-spacing:0.04em;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:920px){
+    .hero .container{grid-template-columns:1fr; text-align:left;}
+    .hero-art{height:320px; order:-1;}
+    .hero h1{font-size:38px;}
+    .philosophy .container{grid-template-columns:1fr; gap:40px;}
+    .grid-collections{grid-template-columns:repeat(2,1fr);}
+    .spotlight .container{grid-template-columns:1fr; gap:50px;}
+    .spot-visual{height:280px;}
+    .footer-top{grid-template-columns:1fr; gap:30px;}
+    .nav-links{display:none;}
+    nav{padding:18px 24px;}
+    .container{padding:0 24px;}
+    .footer-bottom{flex-direction:column; gap:8px;}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="logo">RIVAGE<span>.</span></div>
+  <div class="nav-links">
+    <a href="#collections">系列</a>
+    <a href="#philosophy">理念</a>
+    <a href="#spotlight">焦点</a>
+  </div>
+  <a href="#signup" class="nav-cta">加入等候名单</a>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div>
+      <div class="hero-fr">L'art du rivage</div>
+      <h1>度假,是一种<br>被<em>精心挑选</em>过的松弛。</h1>
+      <p class="lede">贝壳、海星与琥珀 —— 从海岸线上借来的形状,做成可以随身携带的假期。RIVAGE 只做少数几件,但件件都值得留下。</p>
+      <div class="hero-actions">
+        <a href="#collections" class="btn-primary">浏览系列</a>
+        <a href="#philosophy" class="btn-text">了解理念</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <svg class="float-slow" style="top:20px; right:40px;" width="180" height="180" viewBox="0 0 180 180" fill="none">
+        <path d="M90 20 C110 40 150 40 150 80 C150 120 110 130 90 160 C70 130 30 120 30 80 C30 40 70 40 90 20 Z" stroke="#B87A3D" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M90 40 C100 55 120 60 120 82" stroke="#B87A3D" stroke-width="1" stroke-linecap="round"/>
+        <path d="M90 40 C80 55 60 60 60 82" stroke="#B87A3D" stroke-width="1" stroke-linecap="round"/>
+        <path d="M90 60 L90 150" stroke="#B87A3D" stroke-width="1" stroke-linecap="round"/>
+      </svg>
+      <svg class="float-slower" style="bottom:40px; left:10px;" width="130" height="130" viewBox="0 0 130 130" fill="none">
+        <path d="M65 10 L78 48 L118 48 L86 70 L98 108 L65 85 L32 108 L44 70 L12 48 L52 48 Z" stroke="#C98F7C" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <svg class="float-slow" style="top:180px; left:60px;" width="150" height="90" viewBox="0 0 150 90" fill="none">
+        <circle cx="42" cy="45" r="34" stroke="#2E3A3A" stroke-width="1.4"/>
+        <circle cx="108" cy="45" r="34" stroke="#2E3A3A" stroke-width="1.4"/>
+        <path d="M76 45 L74 45" stroke="#2E3A3A" stroke-width="1.4"/>
+        <path d="M8 40 C2 38 2 48 8 46" stroke="#2E3A3A" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M142 40 C148 38 148 48 142 46" stroke="#2E3A3A" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>SCROLL</span><span class="line"></span></div>
+</section>
+
+<section class="philosophy" id="philosophy">
+  <div class="container">
+    <div class="reveal">
+      <p class="quote">少即是<span class="accent">丰盛</span>。<br>把行李箱腾空的智慧,<br>也用在配饰上。</p>
+    </div>
+    <div class="philosophy-copy reveal">
+      <div class="divider-line"></div>
+      <p class="eyebrow" style="margin-bottom:18px;">PHILOSOPHY</p>
+      <p>我们相信断舍离不只是一种收纳方式,更是一种选择的能力 —— 度假穿搭同理。与其在行李箱里塞满“可能用得上”的配饰,不如只带几件真正会被反复戴上的。</p>
+      <p>RIVAGE 的每一件单品都以此为标准设计:一副眼镜链,一只手镯,一组耳饰,足以撑起整趟旅程的造型语言。少而精,是我们对“度假”这件事的理解。</p>
+    </div>
+  </div>
+</section>
+
+<section class="collections" id="collections">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">COLLECTIONS</p>
+      <h2>四个系列,一种海岸线</h2>
+      <p>Quatre collections, un seul rivage</p>
+    </div>
+    <div class="grid-collections reveal">
+      <div class="coll-card">
+        <svg viewBox="0 0 60 40" fill="none"><circle cx="17" cy="20" r="15" stroke="#B87A3D" stroke-width="1.4"/><circle cx="43" cy="20" r="15" stroke="#B87A3D" stroke-width="1.4"/><path d="M32 20 L28 20" stroke="#B87A3D" stroke-width="1.4"/><path d="M2 15 C-3 13 -3 23 2 21" stroke="#B87A3D" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <h3>眼镜配饰</h3>
+        <div class="fr">Charms de Lunettes</div>
+        <p>为墨镜设计的珍珠链与琥珀坠饰,让日常的太阳镜也有假期的仪式感。</p>
+        <span class="go">查看系列</span>
+      </div>
+      <div class="coll-card">
+        <svg viewBox="0 0 60 60" fill="none"><path d="M30 8 C40 16 52 16 52 30 C52 44 40 48 30 58 C20 48 8 44 8 30 C8 16 20 16 30 8 Z" stroke="#B87A3D" stroke-width="1.4"/><path d="M30 16 C34 22 44 24 44 32" stroke="#B87A3D" stroke-width="1"/><path d="M30 16 C26 22 16 24 16 32" stroke="#B87A3D" stroke-width="1"/></svg>
+        <h3>贝壳系列</h3>
+        <div class="fr">Coquillage</div>
+        <p>取自沙滩拾贝的形状,耳饰与项链以手工雕刻的贝壳轮廓呈现,轻盈不厚重。</p>
+        <span class="go">查看系列</span>
+      </div>
+      <div class="coll-card">
+        <svg viewBox="0 0 60 60" fill="none"><path d="M30 4 L36 22 L55 22 L40 33 L46 51 L30 40 L14 51 L20 33 L5 22 L24 22 Z" stroke="#C98F7C" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <h3>海星系列</h3>
+        <div class="fr">Étoile de Mer</div>
+        <p>五角的海星轮廓,做成胸针、发夹与项链坠子,是行李箱里最不占地方的惊喜。</p>
+        <span class="go">查看系列</span>
+      </div>
+      <div class="coll-card">
+        <svg viewBox="0 0 60 40" fill="none"><ellipse cx="30" cy="20" rx="24" ry="16" stroke="#B87A3D" stroke-width="1.4"/><ellipse cx="30" cy="20" rx="14" ry="8" stroke="#B87A3D" stroke-width="1"/></svg>
+        <h3>琥珀宽手镯</h3>
+        <div class="fr">Ambre</div>
+        <p>温润琥珀色的宽版手环,是整套造型的定音之作 —— 一戴上,假期感立现。</p>
+        <span class="go">查看系列</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="spotlight" id="spotlight">
+  <div class="container">
+    <div class="reveal">
+      <p class="eyebrow spotlight-eyebrow">SIGNATURE PIECE</p>
+      <h2>宽版琥珀手镯</h2>
+      <p>整个系列的起点。天然树脂纹理,温暖的蜜色调,宽度恰好在“存在感”与“可叠戴”之间取得平衡 —— 单戴是主角,叠戴是层次。</p>
+      <a href="#signup" class="btn-outline">预约上新通知</a>
+    </div>
+    <div class="spot-visual reveal">
+      <div class="spot-ring"></div>
+      <div class="spot-ring r2"></div>
+      <svg width="200" height="140" viewBox="0 0 200 140" fill="none">
+        <ellipse cx="100" cy="70" rx="80" ry="52" stroke="#B87A3D" stroke-width="2"/>
+        <ellipse cx="100" cy="70" rx="52" ry="30" stroke="#B87A3D" stroke-width="1.2"/>
+        <path d="M40 55 C60 45 140 45 160 55" stroke="#C98F7C" stroke-width="1" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="signup" id="signup">
+  <div class="container">
+    <div class="divider-line"></div>
+    <p class="eyebrow" style="margin-bottom:18px;">COMING SOON</p>
+    <h2 class="reveal">RIVAGE 即将启程。<br>成为第一批收到消息的人。</h2>
+    <p class="reveal">留下邮箱,新系列上线与早鸟优惠第一时间通知你。</p>
+    <form class="signup-form reveal" onsubmit="event.preventDefault(); this.querySelector('button').textContent='已加入 ✓'; this.querySelector('input').value='';">
+      <input type="email" placeholder="你的邮箱地址" required>
+      <button type="submit">加入</button>
+    </form>
+    <p class="form-note">不发垃圾邮件,只在真正值得的时候写信给你。</p>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">RIVAGE<span>.</span></div>
+        <p>从海岸线借来的形状,做成可以随身携带的假期。少而精的度假配饰工作室。</p>
+      </div>
+      <div class="footer-col">
+        <h4>探索</h4>
+        <a href="#collections">系列</a>
+        <a href="#philosophy">理念</a>
+        <a href="#spotlight">焦点单品</a>
+      </div>
+      <div class="footer-col">
+        <h4>联系</h4>
+        <a href="#">Instagram</a>
+        <a href="#">小红书</a>
+        <a href="#">hello@rivage.co</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 RIVAGE. All rights reserved.</span>
+      <span>Designed for a slower kind of vacation.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    if(window.scrollY > 40){ nav.classList.add('scrolled'); }
+    else{ nav.classList.remove('scrolled'); }
+  });
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
